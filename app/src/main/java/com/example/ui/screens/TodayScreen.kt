@@ -55,7 +55,6 @@ import com.example.notifications.NotificationHelper
 import com.example.ui.components.AdherenceRing
 import com.example.ui.components.EmptyMedicationsCard
 import com.example.ui.components.IosGroupedCard
-import com.example.ui.components.LightModeToggleButton
 import com.example.ui.components.LowStockAlertBanner
 import com.example.ui.components.LowStockBadge
 import com.example.ui.components.MedicationAvatar
@@ -74,8 +73,6 @@ fun TodayScreen(
   lowStockMedications: List<Medication>,
   hasMedications: Boolean,
   hasNotificationPermission: Boolean,
-  isLightMode: Boolean,
-  onToggleLightMode: () -> Unit,
   onSelectDate: (String) -> Unit,
   onSetDoseOutcome: (ScheduledDoseItem, DoseStatus?) -> Unit,
   onAddMedicationClick: () -> Unit,
@@ -126,11 +123,6 @@ fun TodayScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            LightModeToggleButton(
-              isLightMode = isLightMode,
-              onToggle = onToggleLightMode,
-            )
-
             IconButton(
               onClick = onSendTestNotification,
               modifier = Modifier

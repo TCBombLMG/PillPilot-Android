@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -44,18 +45,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.MedColorKey
 import com.example.model.Medication
@@ -63,6 +73,7 @@ import com.example.model.MedicationForm
 import com.example.ui.theme.IosGreen
 import com.example.ui.theme.IosOrange
 import com.example.ui.theme.IosRed
+import com.example.ui.theme.PlusJakartaSansFamily
 
 @Composable
 fun IosGroupedCard(
@@ -332,7 +343,7 @@ fun NotificationPermissionBanner(
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-          text = "Allow notifications so DoseTrack can remind you at dose time and before you run out.",
+          text = "Allow notifications so PillPilot can remind you at dose time and before you run out.",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -431,6 +442,158 @@ fun LightModeToggleButton(
         text = if (isLightMode) "Light" else "Dark",
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+@Composable
+fun PillPilotLogoMark(
+  modifier: Modifier = Modifier,
+  size: Dp = 36.dp,
+) {
+  val primaryColor = MaterialTheme.colorScheme.primary
+  val accentColor = MaterialTheme.colorScheme.tertiary
+  val containerBrush = Brush.linearGradient(
+    colors = listOf(primaryColor, accentColor),
+  )
+
+  Box(
+    modifier = modifier
+      .size(size)
+      .clip(RoundedCornerShape(11.dp))
+      .background(containerBrush),
+    contentAlignment = Alignment.Center,
+  ) {
+    Canvas(modifier = Modifier.size(size)) {
+      val w = this.size.width
+      val h = this.size.height
+      val pillWidth = w * 0.62f
+      val pillHeight = h * 0.28f
+      val pillLeft = (w - pillWidth) / 2f
+      val pillTop = (h - pillHeight) / 2f
+
+      rotate(degrees = -35f) {
+        // Soft full capsule outline base
+        drawRoundRect(
+          color = Color.White.copy(alpha = 0.34f),
+          topLeft = Offset(pillLeft, pillTop),
+          size = Size(pillWidth, pillHeight),
+          cornerRadius = CornerRadius(pillHeight / 2f, pillHeight / 2f),
+        )
+        // Bright left/top capsule half
+        drawRoundRect(
+          color = Color.White,
+          topLeft = Offset(pillLeft, pillTop),
+          size = Size(pillWidth * 0.56f, pillHeight),
+          cornerRadius = CornerRadius(pillHeight / 2f, pillHeight / 2f),
+        )
+        // Crisp capsule seam
+        drawLine(
+          color = primaryColor.copy(alpha = 0.28f),
+          start = Offset(w / 2f, pillTop + pillHeight * 0.14f),
+          end = Offset(w / 2f, pillTop + pillHeight * 0.86f),
+          strokeWidth = w * 0.035f,
+          cap = StrokeCap.Round,
+        )
+      }
+
+      // Subtle pilot spark dot at top-right
+      drawCircle(
+        color = Color.White.copy(alpha = 0.9f),
+        radius = w * 0.055f,
+        center = Offset(w * 0.78f, h * 0.22f),
+      )
+    }
+  }
+}
+
+@Composable
+fun PillPilotWordmark(
+  modifier: Modifier = Modifier,
+) {
+  val accentBrush = Brush.linearGradient(
+    colors = listOf(
+      MaterialTheme.colorScheme.primary,
+      MaterialTheme.colorScheme.tertiary,
+    ),
+  )
+  val brandTitle = buildAnnotatedString {
+    withStyle(
+      SpanStyle(
+        color = MaterialTheme.colorScheme.onBackground,
+        fontWeight = FontWeight.SemiBold,
+      ),
+    ) {
+      append("Pill")
+    }
+    withStyle(
+      SpanStyle(
+        brush = accentBrush,
+        fontWeight = FontWeight.ExtraBold,
+      ),
+    ) {
+      append("Pilot")
+    }
+  }
+
+  Row(
+    modifier = modifier.testTag("pillpilot_wordmark"),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    PillPilotLogoMark(size = 36.dp)
+    Spacer(modifier = Modifier.width(10.dp))
+    Column {
+      Text(
+        text = brandTitle,
+        fontFamily = PlusJakartaSansFamily,
+        fontSize = 21.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.5).sp,
+      )
+      Text(
+        text = "Daily Meds & Refills",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+fun PillPilotBrandHeader(
+  isLightMode: Boolean,
+  onToggleLightMode: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Box(
+    modifier = modifier.fillMaxWidth(),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(
+      modifier = Modifier
+        .widthIn(max = 840.dp)
+        .fillMaxWidth(),
+    ) {
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        PillPilotWordmark()
+        LightModeToggleButton(
+          isLightMode = isLightMode,
+          onToggle = onToggleLightMode,
+        )
+      }
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp)
+          .height(1.dp)
+          .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)),
       )
     }
   }

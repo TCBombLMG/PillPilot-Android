@@ -1,6 +1,8 @@
 {
-  "name": "DoseTrack",
+  "name": "PillPilot",
   "description": "Track daily medications, monitor remaining pill stock with low-supply refill alerts, schedule daily dose reminders, and view clear daily summaries.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

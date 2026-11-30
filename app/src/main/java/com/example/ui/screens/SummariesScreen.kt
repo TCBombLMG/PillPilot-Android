@@ -45,7 +45,6 @@ import com.example.model.TimeOfDayPeriod
 import com.example.notifications.NotificationHelper
 import com.example.ui.components.EmptyMedicationsCard
 import com.example.ui.components.IosGroupedCard
-import com.example.ui.components.LightModeToggleButton
 import com.example.ui.theme.IosBlue
 import com.example.ui.theme.IosGreen
 import com.example.ui.theme.IosOrange
@@ -57,8 +56,6 @@ fun SummariesScreen(
   medications: List<Medication>,
   doseLogs: List<DoseLog>,
   selectedDateKey: String,
-  isLightMode: Boolean,
-  onToggleLightMode: () -> Unit,
   onSelectDate: (String) -> Unit,
   onAddMedicationClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -96,26 +93,16 @@ fun SummariesScreen(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       item {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = "Weekly & Daily Reports",
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-              text = "Daily Summaries",
-              style = MaterialTheme.typography.displaySmall,
-              color = MaterialTheme.colorScheme.onBackground,
-            )
-          }
-          LightModeToggleButton(
-            isLightMode = isLightMode,
-            onToggle = onToggleLightMode,
+        Column(modifier = Modifier.fillMaxWidth()) {
+          Text(
+            text = "Weekly & Daily Reports",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+          )
+          Text(
+            text = "Daily Summaries",
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
           )
         }
       }

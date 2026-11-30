@@ -14,11 +14,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -67,6 +69,7 @@ import com.example.model.Medication
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
 import com.example.ui.components.IosGroupedCard
+import com.example.ui.components.PillPilotBrandHeader
 import com.example.ui.screens.MedicationEditorSheet
 import com.example.ui.screens.MedicationsScreen
 import com.example.ui.screens.RefillSheet
@@ -362,91 +365,92 @@ private fun DoseTrackHome(
           }
         }
 
-        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-          when (val state = dashboardState) {
-            is UiState.Loading -> {
-              Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-              }
-            }
+        Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+          PillPilotBrandHeader(
+            isLightMode = isLightMode,
+            onToggleLightMode = onToggleLightMode,
+          )
 
-            is UiState.Error -> {
-              Box(
-                modifier = Modifier
-                  .fillMaxSize()
-                  .padding(24.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                IosGroupedCard {
-                  Text(
-                    text = "Unable to load medications",
-                    style = MaterialTheme.typography.titleMedium,
-                  )
-                  Spacer(modifier = Modifier.height(6.dp))
-                  Text(
-                    text = state.message,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
+          Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            when (val state = dashboardState) {
+              is UiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                  CircularProgressIndicator()
                 }
               }
-            }
 
-            is UiState.Success -> {
-              val data = state.data
-              val dateKeys = remember { DoseTrackViewModel.recentDateKeys(14) }
-              val scheduledForDay = remember(data.medications, data.doseLogs, selectedDateKey) {
-                DoseTrackViewModel.buildScheduleForDate(data.medications, data.doseLogs, selectedDateKey)
+              is UiState.Error -> {
+                Box(
+                  modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  IosGroupedCard {
+                    Text(
+                      text = "Unable to load medications",
+                      style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                      text = state.message,
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
               }
-              val dailySummary = remember(data.medications, data.doseLogs, selectedDateKey) {
-                DoseTrackViewModel.buildDailySummary(data.medications, data.doseLogs, selectedDateKey)
-              }
-              val lowStockMeds = remember(data.medications) {
-                data.medications.filter { it.needsRefill }.sortedBy { it.stockCount }
-              }
 
-              when (selectedTab) {
-                MainTab.TODAY -> TodayScreen(
-                  selectedDateKey = selectedDateKey,
-                  dateKeys = dateKeys,
-                  dailySummary = dailySummary,
-                  scheduledDoses = scheduledForDay,
-                  lowStockMedications = lowStockMeds,
-                  hasMedications = data.medications.isNotEmpty(),
-                  hasNotificationPermission = hasNotificationPermission,
-                  isLightMode = isLightMode,
-                  onToggleLightMode = onToggleLightMode,
-                  onSelectDate = viewModel::selectDateKey,
-                  onSetDoseOutcome = { item, status ->
-                    viewModel.setDoseOutcome(item, selectedDateKey, status)
-                  },
-                  onAddMedicationClick = { showEditorFor = true to null },
-                  onRefillClick = { med -> refillTarget = med },
-                  onRequestNotificationPermission = requestPermissionAction,
-                  onSendTestNotification = { sendTestNotification(null) },
-                )
+              is UiState.Success -> {
+                val data = state.data
+                val dateKeys = remember { DoseTrackViewModel.recentDateKeys(14) }
+                val scheduledForDay = remember(data.medications, data.doseLogs, selectedDateKey) {
+                  DoseTrackViewModel.buildScheduleForDate(data.medications, data.doseLogs, selectedDateKey)
+                }
+                val dailySummary = remember(data.medications, data.doseLogs, selectedDateKey) {
+                  DoseTrackViewModel.buildDailySummary(data.medications, data.doseLogs, selectedDateKey)
+                }
+                val lowStockMeds = remember(data.medications) {
+                  data.medications.filter { it.needsRefill }.sortedBy { it.stockCount }
+                }
 
-                MainTab.MEDICATIONS -> MedicationsScreen(
-                  medications = data.medications,
-                  searchQuery = searchQuery,
-                  isLightMode = isLightMode,
-                  onToggleLightMode = onToggleLightMode,
-                  onSearchQueryChange = viewModel::updateSearchQuery,
-                  onAddMedicationClick = { showEditorFor = true to null },
-                  onEditMedicationClick = { med -> showEditorFor = true to med },
-                  onRefillClick = { med -> refillTarget = med },
-                  onTestReminderClick = { med -> sendTestNotification(med) },
-                )
+                when (selectedTab) {
+                  MainTab.TODAY -> TodayScreen(
+                    selectedDateKey = selectedDateKey,
+                    dateKeys = dateKeys,
+                    dailySummary = dailySummary,
+                    scheduledDoses = scheduledForDay,
+                    lowStockMedications = lowStockMeds,
+                    hasMedications = data.medications.isNotEmpty(),
+                    hasNotificationPermission = hasNotificationPermission,
+                    onSelectDate = viewModel::selectDateKey,
+                    onSetDoseOutcome = { item, status ->
+                      viewModel.setDoseOutcome(item, selectedDateKey, status)
+                    },
+                    onAddMedicationClick = { showEditorFor = true to null },
+                    onRefillClick = { med -> refillTarget = med },
+                    onRequestNotificationPermission = requestPermissionAction,
+                    onSendTestNotification = { sendTestNotification(null) },
+                  )
 
-                MainTab.SUMMARIES -> SummariesScreen(
-                  medications = data.medications,
-                  doseLogs = data.doseLogs,
-                  selectedDateKey = selectedDateKey,
-                  isLightMode = isLightMode,
-                  onToggleLightMode = onToggleLightMode,
-                  onSelectDate = viewModel::selectDateKey,
-                  onAddMedicationClick = { showEditorFor = true to null },
-                )
+                  MainTab.MEDICATIONS -> MedicationsScreen(
+                    medications = data.medications,
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = viewModel::updateSearchQuery,
+                    onAddMedicationClick = { showEditorFor = true to null },
+                    onEditMedicationClick = { med -> showEditorFor = true to med },
+                    onRefillClick = { med -> refillTarget = med },
+                    onTestReminderClick = { med -> sendTestNotification(med) },
+                  )
+
+                  MainTab.SUMMARIES -> SummariesScreen(
+                    medications = data.medications,
+                    doseLogs = data.doseLogs,
+                    selectedDateKey = selectedDateKey,
+                    onSelectDate = viewModel::selectDateKey,
+                    onAddMedicationClick = { showEditorFor = true to null },
+                  )
+                }
               }
             }
           }

@@ -48,7 +48,6 @@ import com.example.model.Medication
 import com.example.notifications.NotificationHelper
 import com.example.ui.components.EmptyMedicationsCard
 import com.example.ui.components.IosGroupedCard
-import com.example.ui.components.LightModeToggleButton
 import com.example.ui.components.LowStockBadge
 import com.example.ui.components.MedicationAvatar
 import com.example.ui.theme.IosBlue
@@ -60,8 +59,6 @@ import com.example.ui.theme.IosRed
 fun MedicationsScreen(
   medications: List<Medication>,
   searchQuery: String,
-  isLightMode: Boolean,
-  onToggleLightMode: () -> Unit,
   onSearchQueryChange: (String) -> Unit,
   onAddMedicationClick: () -> Unit,
   onEditMedicationClick: (Medication) -> Unit,
@@ -109,16 +106,8 @@ fun MedicationsScreen(
             )
           }
 
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            LightModeToggleButton(
-              isLightMode = isLightMode,
-              onToggle = onToggleLightMode,
-            )
-            FilledTonalIconButton(
-              onClick = onAddMedicationClick,
+          FilledTonalIconButton(
+            onClick = onAddMedicationClick,
               colors = IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.primary,
@@ -126,9 +115,8 @@ fun MedicationsScreen(
               modifier = Modifier
                 .size(48.dp)
                 .testTag("meds_add_button"),
-            ) {
-              Icon(Icons.Rounded.Add, contentDescription = "Add medication")
-            }
+          ) {
+            Icon(Icons.Rounded.Add, contentDescription = "Add medication")
           }
         }
       }

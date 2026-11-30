@@ -88,7 +88,7 @@ object NotificationHelper {
     }
 
     val notification = NotificationCompat.Builder(context, CHANNEL_DOSE_REMINDERS)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_notification_pill)
       .setContentTitle("Time for $medicationName$dosagePart")
       .setContentText(fullBody)
       .setStyle(NotificationCompat.BigTextStyle().bigText(fullBody))
@@ -129,13 +129,13 @@ object NotificationHelper {
     }
 
     val body = if (stockCount <= 0L) {
-      "You have 0 $unitLabel left. Order a refill and update your stock in DoseTrack."
+      "You have 0 $unitLabel left. Order a refill and update your stock in PillPilot."
     } else {
       "Only $stockCount $unitLabel left (~$daysLeft ${if (daysLeft == 1) "day" else "days"} of supply). Time to order more."
     }
 
     val notification = NotificationCompat.Builder(context, CHANNEL_REFILL_ALERTS)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_notification_pill)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))

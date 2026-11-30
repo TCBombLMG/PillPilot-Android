@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">DoseTrack</string>
+    <string name="app_name">PillPilot</string>
     <string name="nav_today">Today</string>
     <string name="nav_meds">Medications</string>
     <string name="nav_summary">Summaries</string>

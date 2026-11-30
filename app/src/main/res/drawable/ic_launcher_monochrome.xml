@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Tilted two-tone capsule centered inside the 66dp Material You safe zone -->
+    <group
+        android:pivotX="49"
+        android:pivotY="50"
+        android:rotation="-45">
+
+        <!-- Solid lower-left half of the capsule -->
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M37,38 L47.5,38 L47.5,62 L37,62 A12,12 0 0,1 37,38 Z" />
+
+        <!-- Outlined upper-right half of the capsule using negative-space cutout -->
+        <path
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd"
+            android:pathData="M50.5,38 L61,38 A12,12 0 0,1 61,62 L50.5,62 Z M53.7,41.2 L61,41.2 A8.8,8.8 0 0,1 61,58.8 L53.7,58.8 Z" />
+    </group>
+
+    <!-- Checkmark badge with transparent negative-space checkmark -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M68,57.5 A9.5,9.5 0 1,0 68,76.5 A9.5,9.5 0 1,0 68,57.5 Z M63.2,67.2 L64.9,65.5 L66.8,67.6 L71.6,62.5 L73.4,64.2 L66.8,71.2 Z" />
+</vector>
