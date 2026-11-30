@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">DoseTrack</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_meds">Medications</string>
+    <string name="nav_summary">Summaries</string>
+    <string name="sign_in_title">Your Daily Meds, Organized</string>
+    <string name="sign_in_subtitle">Track remaining pill counts, get refill alerts before running out, and stay on schedule with daily dose reminders.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="notification_channel_dose_name">Dose Reminders</string>
+    <string name="notification_channel_dose_desc">Daily scheduled reminders to take your medications</string>
+    <string name="notification_channel_refill_name">Refill Alerts</string>
+    <string name="notification_channel_refill_desc">Low-stock alerts before you run out of a medication</string>
+    <string name="empty_meds_title">No medications yet</string>
+    <string name="empty_meds_subtitle">Add your first medication to track your pill inventory, set daily reminder times, and view daily summaries.</string>
+    <string name="add_medication">Add Medication</string>
+</resources>

@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMedForm(form) {
+      return form in ['TABLET', 'CAPSULE', 'LIQUID', 'INHALER', 'DROPS', 'INJECTION'];
+    }
+
+    function isValidColorKey(colorKey) {
+      return colorKey in ['BLUE', 'GREEN', 'ORANGE', 'INDIGO', 'TEAL', 'PINK'];
+    }
+
+    function isValidTimeString(t) {
+      return t is string && t.size() == 5 && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function isValidDateKey(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidDoseStatus(status) {
+      return status in ['TAKEN', 'SKIPPED'];
+    }
+
+    function isValidMedication(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.dosage is string &&
+             data.dosage.size() <= 40 &&
+             isValidMedForm(data.form) &&
+             data.stockCount is int &&
+             data.stockCount >= 0 &&
+             data.stockCount <= 10000 &&
+             data.refillThreshold is int &&
+             data.refillThreshold >= 0 &&
+             data.refillThreshold <= 1000 &&
+             data.doseAmount is int &&
+             data.doseAmount >= 1 &&
+             data.doseAmount <= 100 &&
+             data.reminderTimes is list &&
+             data.reminderTimes.size() >= 1 &&
+             data.reminderTimes.size() <= 6 &&
+             isValidTimeString(data.reminderTimes[0]) &&
+             isValidColorKey(data.colorKey) &&
+             data.notes is string &&
+             data.notes.size() <= 250 &&
+             data.active is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDoseLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidId(data.medicationId) &&
+             data.medicationName is string &&
+             data.medicationName.size() >= 1 &&
+             data.medicationName.size() <= 80 &&
+             data.dosage is string &&
+             data.dosage.size() <= 40 &&
+             isValidDateKey(data.dateKey) &&
+             isValidTimeString(data.slotTime) &&
+             data.doseAmount is int &&
+             data.doseAmount >= 1 &&
+             data.doseAmount <= 100 &&
+             isValidDoseStatus(data.status) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/medications/{medicationId} {
+      allow get: if isOwner(userId) && isValidId(medicationId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(medicationId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'dosage', 'form', 'stockCount',
+                         'refillThreshold', 'doseAmount', 'reminderTimes',
+                         'colorKey', 'notes', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'dosage', 'form', 'stockCount',
+                         'refillThreshold', 'doseAmount', 'reminderTimes',
+                         'colorKey', 'notes', 'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMedication(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(medicationId) &&
+                       isValidMedication(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Edit full medication settings or restock
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'dosage', 'form', 'stockCount', 'refillThreshold',
+                           'doseAmount', 'reminderTimes', 'colorKey', 'notes', 'active', 'updatedAt'
+                         ]) ||
+                         // Action: Quick stock adjustment (dose taken / refill / undo)
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stockCount', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(medicationId);
+    }
+
+    match /users/{userId}/doseLogs/{logId} {
+      allow get: if isOwner(userId) && isValidId(logId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'medicationId', 'medicationName', 'dosage',
+                         'dateKey', 'slotTime', 'doseAmount', 'status',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'medicationId', 'medicationName', 'dosage',
+                         'dateKey', 'slotTime', 'doseAmount', 'status',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDoseLog(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       isValidDoseLog(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().medicationId == existing().medicationId &&
+                       incoming().dateKey == existing().dateKey &&
+                       incoming().slotTime == existing().slotTime &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'medicationName', 'dosage', 'doseAmount', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}
