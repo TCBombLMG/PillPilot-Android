@@ -129,6 +129,17 @@ class MedicationRepository(private val dao: DoseTrackDao) {
     }
   }
 
+  suspend fun clearAllLocalData(): Result<Unit> {
+    return try {
+      dao.clearAllData()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Result.failure(e)
+    }
+  }
+
   suspend fun setDoseOutcome(
     medication: Medication,
     dateKey: String,

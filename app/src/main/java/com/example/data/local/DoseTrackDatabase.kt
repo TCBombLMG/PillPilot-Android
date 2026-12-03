@@ -95,6 +95,18 @@ interface DoseTrackDao {
       updateMedicationStock(medicationId, newStockCount, nowMillis)
     }
   }
+
+  @Query("DELETE FROM medications")
+  suspend fun deleteAllMedications()
+
+  @Query("DELETE FROM dose_logs")
+  suspend fun deleteAllDoseLogs()
+
+  @Transaction
+  suspend fun clearAllData() {
+    deleteAllDoseLogs()
+    deleteAllMedications()
+  }
 }
 
 @Database(

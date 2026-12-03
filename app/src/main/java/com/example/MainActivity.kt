@@ -70,6 +70,7 @@ import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
 import com.example.ui.components.IosGroupedCard
 import com.example.ui.components.PillPilotBrandHeader
+import com.example.ui.components.PrivacyInfoDialog
 import com.example.ui.screens.MedicationEditorSheet
 import com.example.ui.screens.MedicationsScreen
 import com.example.ui.screens.RefillSheet
@@ -169,6 +170,7 @@ private fun DoseTrackHome(
 
   var showEditorFor by remember { mutableStateOf<Pair<Boolean, Medication?>>(false to null) }
   var refillTarget by remember { mutableStateOf<Medication?>(null) }
+  var showPrivacyDialog by remember { mutableStateOf(false) }
 
   BackHandler(enabled = selectedTab != MainTab.TODAY) {
     viewModel.selectTab(MainTab.TODAY)
@@ -369,6 +371,7 @@ private fun DoseTrackHome(
           PillPilotBrandHeader(
             isLightMode = isLightMode,
             onToggleLightMode = onToggleLightMode,
+            onPrivacyClick = { showPrivacyDialog = true },
           )
 
           Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -501,6 +504,22 @@ private fun DoseTrackHome(
       onConfirmRefill = { amount ->
         viewModel.refillMedication(med, amount) {
           refillTarget = null
+        }
+      },
+    )
+  }
+
+  if (showPrivacyDialog) {
+    val currentData = (dashboardState as? UiState.Success)?.data
+    val hasAnyData = currentData != null && (currentData.medications.isNotEmpty() || currentData.doseLogs.isNotEmpty())
+    PrivacyInfoDialog(
+      hasData = hasAnyData,
+      isMutating = isMutating,
+      onDismiss = { showPrivacyDialog = false },
+      onClearAllData = {
+        viewModel.clearAllLocalData {
+          ReminderScheduler.syncAllReminders(context, emptyList())
+          showPrivacyDialog = false
         }
       },
     )

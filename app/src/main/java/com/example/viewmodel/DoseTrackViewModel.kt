@@ -210,6 +210,23 @@ class DoseTrackViewModel(
     }
   }
 
+  fun clearAllLocalData(onSuccess: () -> Unit = {}) {
+    viewModelScope.launch {
+      _isMutating.value = true
+      val result = repository.clearAllLocalData()
+      _isMutating.value = false
+      result.fold(
+        onSuccess = {
+          _feedbackMessage.tryEmit("All on-device data erased")
+          onSuccess()
+        },
+        onFailure = { err ->
+          _feedbackMessage.tryEmit(err.localizedMessage ?: "Failed to erase local data")
+        },
+      )
+    }
+  }
+
   fun setDoseOutcome(
     item: ScheduledDoseItem,
     dateKey: String,

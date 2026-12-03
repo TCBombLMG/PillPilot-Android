@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,24 +25,36 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Vaccines
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -551,10 +564,46 @@ fun PillPilotWordmark(
         lineHeight = 23.sp,
         letterSpacing = (-0.5).sp,
       )
-      Text(
-        text = "Daily Meds & Refills",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Lock,
+          contentDescription = null,
+          tint = IosGreen,
+          modifier = Modifier.size(11.dp),
+        )
+        Text(
+          text = "On-device • Private",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+fun PrivacyBadgeButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(50),
+    color = IosGreen.copy(alpha = 0.12f),
+    border = BorderStroke(1.dp, IosGreen.copy(alpha = 0.35f)),
+    modifier = modifier
+      .size(48.dp)
+      .testTag("privacy_info_button"),
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Icon(
+        imageVector = Icons.Rounded.Shield,
+        contentDescription = "On-device privacy details",
+        tint = IosGreen,
+        modifier = Modifier.size(20.dp),
       )
     }
   }
@@ -564,6 +613,7 @@ fun PillPilotWordmark(
 fun PillPilotBrandHeader(
   isLightMode: Boolean,
   onToggleLightMode: () -> Unit,
+  onPrivacyClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Box(
@@ -582,11 +632,22 @@ fun PillPilotBrandHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        PillPilotWordmark()
-        LightModeToggleButton(
-          isLightMode = isLightMode,
-          onToggle = onToggleLightMode,
+        PillPilotWordmark(
+          modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onPrivacyClick)
+            .padding(end = 6.dp),
         )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          PrivacyBadgeButton(onClick = onPrivacyClick)
+          LightModeToggleButton(
+            isLightMode = isLightMode,
+            onToggle = onToggleLightMode,
+          )
+        }
       }
       Box(
         modifier = Modifier
@@ -598,4 +659,171 @@ fun PillPilotBrandHeader(
     }
   }
 }
+
+@Composable
+fun PrivacyInfoDialog(
+  hasData: Boolean,
+  isMutating: Boolean,
+  onDismiss: () -> Unit,
+  onClearAllData: () -> Unit,
+) {
+  var confirmErase by remember { mutableStateOf(false) }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    icon = {
+      Box(
+        modifier = Modifier
+          .size(48.dp)
+          .clip(CircleShape)
+          .background(IosGreen.copy(alpha = 0.14f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Shield,
+          contentDescription = null,
+          tint = IosGreen,
+          modifier = Modifier.size(26.dp),
+        )
+      }
+    },
+    title = {
+      Text(
+        text = stringResource(R.string.privacy_dialog_title),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+      )
+    },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PrivacyGuaranteeRow(
+          icon = Icons.Rounded.PhoneAndroid,
+          title = "Stored Only on This Device",
+          description = "All medications, schedules, and dose history live locally in your phone's private database.",
+        )
+        PrivacyGuaranteeRow(
+          icon = Icons.Rounded.WifiOff,
+          title = "Zero Internet or Server Pings",
+          description = "PillPilot has no network permissions, no Google servers, and no accounts, analytics, or background pings. Nothing leaves your device.",
+        )
+        PrivacyGuaranteeRow(
+          icon = Icons.Rounded.CloudOff,
+          title = "No Cloud Backups",
+          description = "Android cloud backup and device-to-device data extraction are disabled to protect your health records.",
+        )
+
+        if (hasData) {
+          if (!confirmErase) {
+            OutlinedButton(
+              onClick = { confirmErase = true },
+              enabled = !isMutating,
+              shape = RoundedCornerShape(14.dp),
+              colors = ButtonDefaults.outlinedButtonColors(contentColor = IosRed),
+              border = BorderStroke(1.dp, IosRed.copy(alpha = 0.45f)),
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .testTag("erase_all_data_button"),
+            ) {
+              Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+              Spacer(modifier = Modifier.width(6.dp))
+              Text("Erase All Local Data")
+            }
+          } else {
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = IosRed.copy(alpha = 0.1f),
+              border = BorderStroke(1.dp, IosRed.copy(alpha = 0.35f)),
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                Text(
+                  text = "Permanently delete all medications, reminders, and logs from this device?",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  fontWeight = FontWeight.Medium,
+                )
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  OutlinedButton(
+                    onClick = { confirmErase = false },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                  ) {
+                    Text("Cancel")
+                  }
+                  Button(
+                    onClick = onClearAllData,
+                    enabled = !isMutating,
+                    colors = ButtonDefaults.buttonColors(
+                      containerColor = IosRed,
+                      contentColor = Color.White,
+                    ),
+                    modifier = Modifier
+                      .weight(1f)
+                      .testTag("confirm_erase_all_button"),
+                    shape = RoundedCornerShape(10.dp),
+                  ) {
+                    Text("Erase")
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = onDismiss) {
+        Text("Done")
+      }
+    },
+  )
+}
+
+@Composable
+private fun PrivacyGuaranteeRow(
+  icon: ImageVector,
+  title: String,
+  description: String,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.Top,
+  ) {
+    Box(
+      modifier = Modifier
+        .size(32.dp)
+        .clip(RoundedCornerShape(10.dp))
+        .background(MaterialTheme.colorScheme.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(18.dp),
+      )
+    }
+    Spacer(modifier = Modifier.width(10.dp))
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+      Text(
+        text = description,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
 
